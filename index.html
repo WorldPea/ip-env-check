@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>网络环境风险检测（本地版）</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <h1>网络环境风险检测</h1>
+      <p class="subtitle">本地一键检测 · 浏览器 / 网络 / Claude Code 环境</p>
+
+      <section class="card" aria-live="polite">
+        <div id="banner" class="banner" data-tone="loading">
+          <h2 class="banner-title">
+            <span id="banner-dot" class="dot" aria-hidden="true"></span>
+            <span id="banner-title">正在检测网络环境</span>
+          </h2>
+          <p id="banner-subtitle" class="banner-subtitle">预计 2-3 秒完成</p>
+          <p id="degraded" class="degraded" hidden>
+            部分检测项暂不可用，结果可能不完整
+          </p>
+        </div>
+
+        <h2 class="section-title">IP 基础信息</h2>
+        <div id="ip-info" class="rows"></div>
+
+        <h2 class="section-title">网络与 IP</h2>
+        <div id="network" class="rows"></div>
+
+        <h2 class="section-title">本地环境暴露</h2>
+        <p id="local-tip" class="tip" hidden>
+          以下特征会让环境更像中国用户。建议将系统时区、浏览器语言改为节点所在地。
+        </p>
+        <div id="local" class="rows"></div>
+
+        <h2 class="section-title">Claude Code 本机环境</h2>
+        <p id="claude-summary" class="claude-summary" hidden></p>
+        <div id="claude" class="rows"></div>
+        <ul id="claude-advice" class="advice" hidden></ul>
+
+        <div class="actions">
+          <button id="retry" class="btn secondary" type="button">重新检测</button>
+          <button id="copy" class="btn primary" type="button">复制结果</button>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <p>
+          公开数据源：freeipapi.com（IP / 归属地 / ASN / 时区）、proxycheck.io（IP 类型 /
+          代理 / 风险分）、ISC SANS（滥用记录）。
+        </p>
+        <p>
+          WebRTC 与本地环境项由当前浏览器计算；页面不加载 FingerprintJS，也不向参考站点
+          发送数据。检测结果仅供参考。
+        </p>
+        <p>
+          网络与 IP 取本机 Node 出口；Claude Code 本机环境会读取本机设置并经其配置的代理探测。
+          这些信号不代表 Anthropic 的官方判定。
+        </p>
+        <p>
+          顶部等级沿用浏览器环境口径；面向 Claude Code 的检查请看「Claude Code 本机环境」。
+        </p>
+      </footer>
+      <noscript>请启用 JavaScript 后重试。</noscript>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
