@@ -10,7 +10,7 @@
 
 ![检测界面示例（IP、归属地和运营商已替换为文档示例值）](preview.png)
 
-示例图使用实际 Chrome 的本地信号生成：`navigator.languages = en-US,en,zh-CN`、`Intl locale = en-US`、系统时区 `Asia/Kuala_Lumpur`。如果用自动化工具把浏览器 locale 强制成 `zh-CN`，`Intl locale` 会多命中 20 分并显示「中风险」；那是注入后的测试环境，不是当前 Chrome 的结果。
+示例图按当前 Chrome 与 Terminal 的环境生成并脱敏。Chrome 的 `navigator.languages = en-US,en,zh-CN`，`Intl locale = en-US`；从 Terminal 启动本地服务时 Node 继承 `LANG=zh_CN.UTF-8`，所以「终端 Intl locale」是 `zh-CN`。两者可以不同，顶部总评会同时考虑它们。
 
 ## 与参考检测页的关系
 
@@ -57,7 +57,7 @@
 
 ## Claude Code 本机环境
 
-页面下半部分新增「Claude Code 本机环境」区块，直接检查实际会跑 Claude Code 的本机配置，而不只看浏览器：
+页面下半部分展示「Claude Code 本机环境」明细，直接检查实际会跑 Claude Code 的本机配置，而不只看浏览器。顶部现在只有一个总评：网络、浏览器本地环境和 Claude Code 本机环境中任一项出现需处理项，总评至少显示中风险；各分区只作明细，不再单独给出第二套结论。
 
 - 读取 `~/.claude/settings.json`、`settings.local.json` 的 `env`：HTTP(S)_PROXY、NO_PROXY、TLS 校验开关、自定义 Base URL；只展示脱敏后的 host / port。
 - 运行 `claude --version` 和 `claude auth status --json`，只保留版本、登录状态、登录方式与 apiProvider，不展示邮箱、组织、token。
@@ -65,6 +65,8 @@
 - 从当前浏览器直连 `freeipapi.com` 得到浏览器出口，与终端出口比较，用来发现浏览器和 CLI 分流不一致。
 - 读取 Node 进程的 Intl locale / timezone / LANG，以及 macOS 的 `AppleLocale`、`AppleLanguages`，与出口国家比较。
 - 对每项给出红、黄、绿状态与简短建议。
+
+「终端 Intl locale / 时区」取自启动本地服务的 Node 进程。用 `.command` / `.bat` 从系统终端启动，或从其他终端、IDE 启动，继承的 `LANG` 可能不同，这一项也会随之变化。
 
 这些检查只用本机设置和公开接口，不会把 Claude Code 登录凭据发送到任何地方。代理探测依赖系统自带的 `curl`（macOS 和 Windows 10+ 都有）；匿名 API 探针只说明网络路径可达，不代表账号状态。
 

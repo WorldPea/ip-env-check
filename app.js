@@ -55,7 +55,7 @@ const LABELS = {
 const BANNERS = {
   loading: ["正在检测网络环境", "预计 2-3 秒完成"],
   safe: ["低风险 · 网络环境正常", "目前代理环境适合使用 Claude"],
-  moderate: ["中风险 · 可用但建议优化", "检测到部分异常，建议调整后再订阅"],
+  moderate: ["中风险 · 可用但建议优化", "检测到部分异常，建议调整后使用"],
   high: ["高风险 · 不建议使用", "Claude 对此类网络环境敏感，易触发风控"],
 };
 
@@ -85,7 +85,6 @@ const dom = {
   local: document.querySelector("#local"),
   localTip: document.querySelector("#local-tip"),
   claude: document.querySelector("#claude"),
-  claudeSummary: document.querySelector("#claude-summary"),
   claudeAdvice: document.querySelector("#claude-advice"),
   retry: document.querySelector("#retry"),
   copy: document.querySelector("#copy"),
@@ -111,7 +110,7 @@ function setBanner(tone, title, subtitle) {
 
 function makeRow(item) {
   const row = document.createElement("div");
-  row.className = `row${item.status === "abnormal" ? " abnormal" : ""}`;
+  row.className = `row${item.status === "abnormal" ? " abnormal" : item.status === "warn" ? " warn" : ""}`;
   row.dataset.dimension = item.dimension ?? "";
 
   const label = document.createElement("span");
@@ -152,7 +151,6 @@ function placeholderRows(dimensions, value = "检测中…") {
 function showLoading() {
   dom.degraded.hidden = true;
   dom.localTip.hidden = true;
-  dom.claudeSummary.hidden = true;
   dom.claudeAdvice.hidden = true;
   dom.claudeAdvice.replaceChildren();
   dom.copy.disabled = true;
@@ -829,8 +827,19 @@ function renderSuccess(remote, local, webrtcIps, claudeEnv = null, browserGeo = 
   const claudeAdvice = buildClaudeAdvice(remote, claudeEnv, browserGeo, countryName);
   const claudeSummary = summarizeClaudeRows(claudeRows);
   const networkLevel = estimateNetworkLevel(remote);
-  const overallLevel = higherLevel(networkLevel, local.level);
-  const [bannerTitle, bannerSubtitle] = BANNERS[overallLevel];
+  const baseLevel = higherLevel(networkLevel, local.level);
+  const claudeLevel = claudeRows.some((row) => row.status === "abnormal")
+    ? "moderate"
+    : "safe";
+  const overallLevel = higherLevel(baseLevel, claudeLevel);
+  const [bannerTitle] = BANNERS[overallLevel];
+  let bannerSubtitle = BANNERS[overallLevel][1];
+  if (
+    baseLevel === "safe" &&
+    (claudeSummary.tone === "bad" || claudeSummary.tone === "warn")
+  ) {
+    bannerSubtitle = `${claudeSummary.text}详见下方明细。`;
+  }
 
   const ipRows = [
     { dimension: "ip_address", label: "IP 地址", value: remote.ip.address },
@@ -859,9 +868,6 @@ function renderSuccess(remote, local, webrtcIps, claudeEnv = null, browserGeo = 
     (finding) => finding.status === "abnormal",
   );
   renderRows(dom.claude, claudeRows);
-  dom.claudeSummary.hidden = false;
-  dom.claudeSummary.dataset.tone = claudeSummary.tone;
-  dom.claudeSummary.textContent = claudeSummary.text;
   dom.claudeAdvice.replaceChildren(
     ...claudeAdvice.map((text) => {
       const item = document.createElement("li");
@@ -927,7 +933,6 @@ async function runCheck() {
     dom.localTip.hidden = true;
     dom.copy.disabled = true;
     dom.retry.disabled = false;
-    dom.claudeSummary.hidden = true;
     dom.claudeAdvice.replaceChildren();
     dom.claudeAdvice.hidden = true;
     renderRows(dom.network, placeholderRows(NETWORK_ORDER, "不可用"));
